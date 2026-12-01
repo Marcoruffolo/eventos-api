@@ -4,6 +4,13 @@ API REST para una plataforma de gestión de eventos, construida con Node.js y Ex
 
 Frontend (React + Vite + Tailwind): [eventos-app](https://github.com/Marcoruffolo/eventos-app).
 
+## Demo en vivo
+
+- **App:** [eventos-app-ain4.onrender.com](https://eventos-app-ain4.onrender.com)
+- **API:** `https://eventos-api-fohp.onrender.com/api` (por ejemplo, [`/api/events`](https://eventos-api-fohp.onrender.com/api/events) lista los eventos publicados)
+
+> El hosting es el plan gratuito de Render: si nadie entró en un rato, la primera carga puede tardar alrededor de un minuto mientras el servidor se despierta.
+
 ## Qué resuelve
 
 Cualquier usuario puede registrarse y explorar eventos publicados. Los usuarios se inscriben a eventos publicados mientras haya cupo disponible, reciben un email de confirmación con su código de reserva, y pueden cancelar su inscripción cuando quieran (liberando el cupo para otra persona).
