@@ -95,6 +95,7 @@ Ver `.env.example`. Se necesitan:
 | `JWT_EXPIRES_IN` | Expiración del JWT (ej. `1d`) |
 | `NODE_ENV` | `development` / `production` (afecta la cookie `secure`) |
 | `MAIL_HOST`, `MAIL_PORT`, `MAIL_USER`, `MAIL_PASS`, `MAIL_FROM` | Credenciales SMTP para el email de confirmación (con Gmail, `MAIL_PASS` debe ser una [contraseña de aplicación](https://myaccount.google.com/apppasswords), no la contraseña normal de la cuenta) |
+| `BREVO_API_KEY` | Opcional. Si está definida, el email se manda por la API HTTP de [Brevo](https://www.brevo.com) en vez de SMTP. Hace falta en hostings que bloquean SMTP, como el plan gratuito de Render. `MAIL_FROM` tiene que ser un remitente verificado en Brevo |
 | `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Cuenta que crea `npm run seed:admin`. La contraseña tiene que cumplir la política (8+ caracteres, mayúscula, minúscula y número) |
 | `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | Credenciales de Cloudinary para la subida de imágenes de eventos (panel de Cloudinary → API Keys) |
 
