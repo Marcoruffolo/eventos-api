@@ -174,3 +174,13 @@ test("ensureDemoUser nunca crea un admin", async () => {
     const login = await request(app).post("/api/sessions/login").send({ email: "org.demo@test.com", password: "Demo1234" })
     expect(login.status).toBe(200)
 })
+
+test("la firma ignora espacios y saltos de línea pegados en las variables de Cloudinary", async () => {
+    process.env.CLOUDINARY_CLOUD_NAME = " demo "
+    process.env.CLOUDINARY_API_KEY = "123\n"
+    process.env.CLOUDINARY_API_SECRET = "secreto\r\n"
+
+    const organizer = await loginAs("org@test.com", "organizer")
+    const res = await organizer.post("/api/uploads/signature")
+    expect(res.body.data).toMatchObject({ cloudName: "demo", apiKey: "123" })
+})

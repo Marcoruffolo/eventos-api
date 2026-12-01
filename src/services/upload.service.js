@@ -4,7 +4,8 @@ import { AppError } from "../utils/AppError.js";
 const FOLDER = "agendate/events"
 
 export const getUploadSignature = () => {
-    const { CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, CLOUDINARY_API_SECRET } = process.env
+    const [CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, CLOUDINARY_API_SECRET] = ["CLOUDINARY_CLOUD_NAME", "CLOUDINARY_API_KEY", "CLOUDINARY_API_SECRET"]
+        .map((name) => process.env[name]?.trim())
 
     if(!CLOUDINARY_CLOUD_NAME || !CLOUDINARY_API_KEY || !CLOUDINARY_API_SECRET){
         throw new AppError("La subida de imágenes no está configurada", 503)
