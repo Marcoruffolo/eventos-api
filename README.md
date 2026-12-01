@@ -16,7 +16,7 @@ Para probarla sin registrarte, en la pantalla de login hay botones para entrar c
 | Organizador | `organizador.demo@example.com` | `Demo1234` | Crear y editar eventos, subir fotos, publicarlos o cancelarlos desde "Mis eventos" |
 | Usuario | `usuario.demo@example.com` | `Demo1234` | Inscribirte a eventos, ver y cancelar tus tickets, pedir ser organizador |
 
-El rol admin no tiene cuenta pública (podría editar o cancelar todos los eventos).
+El rol admin no tiene cuenta pública (podría editar o cancelar todos los eventos). El panel de admin se puede ver en el [README del frontend](https://github.com/Marcoruffolo/eventos-app#panel-de-admin).
 
 > El hosting es el plan gratuito de Render: si nadie entró en un rato, la primera carga puede tardar alrededor de un minuto mientras el servidor se despierta.
 
