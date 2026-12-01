@@ -9,6 +9,15 @@ Frontend (React + Vite + Tailwind): [eventos-app](https://github.com/Marcoruffol
 - **App:** [eventos-app-ain4.onrender.com](https://eventos-app-ain4.onrender.com)
 - **API:** `https://eventos-api-fohp.onrender.com/api` (por ejemplo, [`/api/events`](https://eventos-api-fohp.onrender.com/api/events) lista los eventos publicados)
 
+Para probarla sin registrarte, en la pantalla de login hay botones para entrar con un clic con estas cuentas de prueba:
+
+| Rol | Email | Contraseña | Qué podés probar |
+|---|---|---|---|
+| Organizador | `organizador.demo@example.com` | `Demo1234` | Crear y editar eventos, subir fotos, publicarlos o cancelarlos desde "Mis eventos" |
+| Usuario | `usuario.demo@example.com` | `Demo1234` | Inscribirte a eventos, ver y cancelar tus tickets, pedir ser organizador |
+
+El rol admin no tiene cuenta pública (podría editar o cancelar todos los eventos).
+
 > El hosting es el plan gratuito de Render: si nadie entró en un rato, la primera carga puede tardar alrededor de un minuto mientras el servidor se despierta.
 
 ## Qué resuelve
@@ -67,6 +76,7 @@ npm install
 cp .env.example .env    # completar con tus propios valores
 npm run seed:admin      # crea la cuenta admin definida en el .env
 npm run seed:events     # carga 30 eventos de muestra (requiere haber corrido seed:admin)
+npm run seed:demo       # crea las cuentas de prueba públicas (usuario y organizador)
 npm run dev             # levanta con nodemon
 # o
 npm start
@@ -86,6 +96,7 @@ Ver `.env.example`. Se necesitan:
 | `NODE_ENV` | `development` / `production` (afecta la cookie `secure`) |
 | `MAIL_HOST`, `MAIL_PORT`, `MAIL_USER`, `MAIL_PASS`, `MAIL_FROM` | Credenciales SMTP para el email de confirmación (con Gmail, `MAIL_PASS` debe ser una [contraseña de aplicación](https://myaccount.google.com/apppasswords), no la contraseña normal de la cuenta) |
 | `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Cuenta que crea `npm run seed:admin`. La contraseña tiene que cumplir la política (8+ caracteres, mayúscula, minúscula y número) |
+| `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | Credenciales de Cloudinary para la subida de imágenes de eventos (panel de Cloudinary → API Keys) |
 
 Si el envío de email falla (credenciales inválidas, sin conexión, etc.), la inscripción se crea igual — el mail es "best effort" y no bloquea la respuesta.
 
@@ -125,6 +136,7 @@ Lee `ADMIN_EMAIL` y `ADMIN_PASSWORD` del `.env` y:
 | `npm start` | Levanta el servidor con node |
 | `npm run seed:admin` | Crea o promueve la cuenta admin definida en el `.env` |
 | `npm run seed:events` | Carga 30 eventos de muestra publicados (con imagen, fechas relativas a hoy) a nombre del admin. Se puede correr varias veces: actualiza en vez de duplicar |
+| `npm run seed:demo` | Crea las cuentas de prueba `usuario.demo@example.com` y `organizador.demo@example.com` (contraseña `Demo1234`). Nunca crea un admin |
 | `npm test` | Corre la suite de tests (Jest) |
 
 ## Tests
@@ -178,6 +190,12 @@ Filtros de `GET /`: `status` (por defecto solo `published`), `category`, `locati
 | GET | `/` | admin | Lista solicitudes por estado: `?status=pending` (por defecto), `approved` o `rejected`. Ordenadas de la más antigua a la más nueva, con nombre y email del solicitante |
 | PATCH | `/:rid/approve` | admin | Aprueba la solicitud y promueve al usuario a `organizer` |
 | PATCH | `/:rid/reject` | admin | Rechaza la solicitud; el usuario puede volver a pedir |
+
+### Subida de imágenes (`/api/uploads`)
+
+| Método | Ruta | Auth | Descripción |
+|---|---|---|---|
+| POST | `/signature` | organizer / admin | Devuelve una firma de un solo uso para que el frontend suba la imagen **directo a Cloudinary**. La clave secreta nunca sale del servidor y la imagen no pasa por la API. Si faltan las variables de Cloudinary responde 503 |
 
 ## Ejemplos de uso
 

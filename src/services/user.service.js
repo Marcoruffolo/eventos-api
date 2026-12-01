@@ -67,6 +67,24 @@ export const ensureAdmin = async ({ email, password }) => {
     return user
 }
 
+export const ensureDemoUser = async ({ first_name, last_name, email, password, role }) => {
+    if(!["user", "organizer"].includes(role)){
+        throw new AppError("Las cuentas de prueba solo pueden ser user u organizer", 400)
+    }
+
+    const existingUser = await userRepository.getByEmail(email)
+
+    if(existingUser && existingUser.role === role){
+        return existingUser
+    }
+    if(existingUser){
+        return userRepository.updateRole(existingUser.id, role)
+    }
+    const hashedPassword = await createHash(password)
+
+    return userRepository.create({ first_name, last_name, email, password: hashedPassword, role })
+}
+
 export const promoteToOrganizer = async (userId) =>{
     return userRepository.updateRole(userId, "organizer")
 }

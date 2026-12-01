@@ -144,3 +144,33 @@ test("la imagen del evento tiene que ser una URL https", async () => {
     expect(ok.status).toBe(201)
     expect(ok.body.data.image).toBe("https://example.com/foto.jpg")
 })
+
+test("solo organizer o admin pueden pedir una firma para subir imágenes", async () => {
+    process.env.CLOUDINARY_CLOUD_NAME = "demo"
+    process.env.CLOUDINARY_API_KEY = "123"
+    process.env.CLOUDINARY_API_SECRET = "secreto"
+
+    expect((await request(app).post("/api/uploads/signature")).status).toBe(401)
+
+    const user = await loginAs("user@test.com")
+    expect((await user.post("/api/uploads/signature")).status).toBe(403)
+
+    const organizer = await loginAs("org@test.com", "organizer")
+    const res = await organizer.post("/api/uploads/signature")
+    expect(res.status).toBe(200)
+    expect(res.body.data).toMatchObject({ cloudName: "demo", apiKey: "123", folder: "agendate/events" })
+    expect(res.body.data.signature).toMatch(/^[0-9a-f]{40}$/)
+    expect(JSON.stringify(res.body)).not.toContain("secreto")
+})
+
+test("ensureDemoUser nunca crea un admin", async () => {
+    const { ensureDemoUser } = await import("../../src/services/user.service.js")
+    await expect(ensureDemoUser({ first_name: "X", last_name: "Y", email: "demo@test.com", password: "Demo1234", role: "admin" }))
+    .rejects.toThrow("solo pueden ser user u organizer")
+
+    const organizer = await ensureDemoUser({ first_name: "Org", last_name: "Demo", email: "org.demo@test.com", password: "Demo1234", role: "organizer" })
+    expect(organizer.role).toBe("organizer")
+
+    const login = await request(app).post("/api/sessions/login").send({ email: "org.demo@test.com", password: "Demo1234" })
+    expect(login.status).toBe(200)
+})
