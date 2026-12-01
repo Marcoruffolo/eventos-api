@@ -23,6 +23,10 @@ export class EventRepository{
         return this.dao.count(filter)
     }
 
+    async upsertByTitle(organizerId, title, data){
+        return this.dao.upsertByTitle(organizerId, title, data)
+    }
+
     async findByOrganizer(organizerId){
         return this.dao.findByOrganizer(organizerId)
     }

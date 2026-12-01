@@ -4,7 +4,14 @@ import { AppError } from "../utils/AppError.js";
 
 const eventRepository = new EventRepository(new EventDAO())
 
+const checkImage = (image) => {
+    if(image && !/^https:\/\/\S+$/.test(image)){
+        throw new AppError("La imagen tiene que ser una URL que empiece con https://",400)
+    }
+}
+
 export const createEvent = async(eventData, organizerId) => {
+    checkImage(eventData.image)
     if(new Date(eventData.date) < new Date()){
         throw new AppError("no se puede crear un evento con fecha pasada",400)
     }
@@ -32,12 +39,8 @@ export const getEvents = async(query) => {
     if(query.category){
         filter.category = query.category
     }
-    if(query.status){
-        filter.status = query.status
-    }
-    else {
-        filter.status = "published"
-    }
+    const publicStates = ["published", "cancelled", "finished"]
+    filter.status = publicStates.includes(query.status) ? query.status : "published"
     if(query.location){
         filter.location = { $regex: escapeRegex(String(query.location)), $options: "i" }
     }
@@ -85,6 +88,17 @@ export const getEventById = async (id) => {
     return event
 }
 
+export const getVisibleEventById = async (id, user) => {
+    const event = await getEventById(id)
+    const isOwner = user && event.organizer.toString() === user.id
+    const isAdmin = user?.role === "admin"
+
+    if(event.status === "draft" && !isOwner && !isAdmin){
+        throw new AppError("Evento no encontrado",404)
+    }
+    return event
+}
+
 const checkEvent = (event, user ) => {
     if(event.organizer.toString() !== user.id && user.role !== "admin"){
         throw new AppError("El usuario no tiene los permisos necesarios",403)
@@ -106,9 +120,14 @@ export const updateEvent = async (id, data, user) => {
     if(data.price < 0 && data.price !== undefined){
         throw new AppError("Error de precio inválido",400)
     }
+    checkImage(data.image)
 
     const updatedEvent = await eventRepository.updateById(id, data)
     return updatedEvent
+}
+
+export const seedEvents = async (organizerId, events) => {
+    return Promise.all(events.map(({ title, ...data }) => eventRepository.upsertByTitle(organizerId, title, data)))
 }
 
 export const updateEventStatus = async (id, status, user) => {

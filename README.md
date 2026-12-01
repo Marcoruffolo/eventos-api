@@ -59,6 +59,7 @@ cd eventos-api
 npm install
 cp .env.example .env    # completar con tus propios valores
 npm run seed:admin      # crea la cuenta admin definida en el .env
+npm run seed:events     # carga 30 eventos de muestra (requiere haber corrido seed:admin)
 npm run dev             # levanta con nodemon
 # o
 npm start
@@ -116,6 +117,7 @@ Lee `ADMIN_EMAIL` y `ADMIN_PASSWORD` del `.env` y:
 | `npm run dev` | Levanta el servidor con nodemon (recarga automática) |
 | `npm start` | Levanta el servidor con node |
 | `npm run seed:admin` | Crea o promueve la cuenta admin definida en el `.env` |
+| `npm run seed:events` | Carga 30 eventos de muestra publicados (con imagen, fechas relativas a hoy) a nombre del admin. Se puede correr varias veces: actualiza en vez de duplicar |
 | `npm test` | Corre la suite de tests (Jest) |
 
 ## Tests

@@ -1,4 +1,4 @@
-import { createEvent as createEventService, getEventById, getEvents, getMyEvents, updateEvent as updateEventService, updateEventStatus as updateEventStatusService } from "../services/event.service.js";
+import { createEvent as createEventService, getVisibleEventById, getEvents, getMyEvents, updateEvent as updateEventService, updateEventStatus as updateEventStatusService } from "../services/event.service.js";
 import { EventDTO } from "../dto/event.dto.js";
 
 export const createEvent = async(req, res) => {
@@ -18,7 +18,7 @@ export const myEvents = async(req, res) => {
 }
 
 export const getEvent = async(req, res) => {
-    const event = await getEventById(req.params.id)
+    const event = await getVisibleEventById(req.params.id, req.user)
     res.status(200).json({ status: "success", data: EventDTO(event) })
 }
 

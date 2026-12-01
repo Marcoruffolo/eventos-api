@@ -37,6 +37,10 @@ export const loginUser = async(email,password) => {
     return existingUser;
 }
 
+export const getUserByEmail = async (email) => {
+    return userRepository.getByEmail(email)
+}
+
 export const getUserById = async (id) => {
     return userRepository.getById(id)
 }

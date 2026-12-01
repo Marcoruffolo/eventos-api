@@ -21,6 +21,14 @@ export class EventDAO{
         return EventModel.countDocuments(filter)
     }
 
+    async upsertByTitle(organizerId, title, data){
+        return EventModel.findOneAndUpdate(
+            { organizer: organizerId, title },
+            { ...data, organizer: organizerId, title },
+            { upsert: true, new: true }
+        )
+    }
+
     async findByOrganizer(organizerId){
         return EventModel.find({ organizer: organizerId }).sort({ date: 1 })
     }

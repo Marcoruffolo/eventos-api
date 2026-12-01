@@ -105,3 +105,42 @@ test("GET /organizer-requests/me devuelve null sin solicitudes y la última si e
     expect(res.body.data.status).toBe("pending")
     expect(res.body.data.organizationName).toBe("Org")
 })
+
+test("un borrador solo lo ven su dueño y el admin en GET /events/:id", async () => {
+    const organizer = await loginAs("org@test.com", "organizer")
+    const other = await loginAs("otro@test.com", "organizer")
+    const user = await loginAs("user@test.com")
+    const admin = await loginAs("admin@test.com", "admin")
+
+    const created = await organizer.post("/api/events").send(eventData({ title: "Borrador secreto" }))
+    const url = `/api/events/${created.body.data.id}`
+
+    expect((await request(app).get(url)).status).toBe(404)
+    expect((await user.get(url)).status).toBe(404)
+    expect((await other.get(url)).status).toBe(404)
+    expect((await organizer.get(url)).status).toBe(200)
+    expect((await admin.get(url)).status).toBe(200)
+
+    await organizer.patch(`${url}/status`).send({ status: "published" })
+    expect((await request(app).get(url)).status).toBe(200)
+})
+
+test("GET /events no devuelve borradores aunque se pida ?status=draft", async () => {
+    const organizer = await loginAs("org@test.com", "organizer")
+    await organizer.post("/api/events").send(eventData({ title: "Borrador" }))
+
+    const res = await request(app).get("/api/events?status=draft")
+    expect(res.status).toBe(200)
+    expect(res.body.data).toHaveLength(0)
+})
+
+test("la imagen del evento tiene que ser una URL https", async () => {
+    const organizer = await loginAs("org@test.com", "organizer")
+
+    const bad = await organizer.post("/api/events").send(eventData({ image: "javascript:alert(1)" }))
+    expect(bad.status).toBe(400)
+
+    const ok = await organizer.post("/api/events").send(eventData({ image: "https://example.com/foto.jpg" }))
+    expect(ok.status).toBe(201)
+    expect(ok.body.data.image).toBe("https://example.com/foto.jpg")
+})
