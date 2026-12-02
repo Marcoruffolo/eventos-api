@@ -30,6 +30,12 @@ export const createEvent = async(eventData, organizerId) => {
 
 const escapeRegex = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
 
+const ACCENTS = { a: "[aá]", e: "[eé]", i: "[ií]", o: "[oó]", u: "[uúü]", n: "[nñ]" }
+
+const accentInsensitive = (text) => escapeRegex(
+    text.normalize("NFD").replace(/[̀-ͯ]/g, "")
+).replace(/[aeioun]/gi, (letter) => ACCENTS[letter.toLowerCase()])
+
 export const getEvents = async(query) => {
     const page = Math.max(1, Math.floor(Number(query.page)) || 1)
     const limit = Math.min(50, Math.max(1, Math.floor(Number(query.limit)) || 10))
@@ -43,6 +49,10 @@ export const getEvents = async(query) => {
     filter.status = publicStates.includes(query.status) ? query.status : "published"
     if(query.location){
         filter.location = { $regex: escapeRegex(String(query.location)), $options: "i" }
+    }
+    if(String(query.search ?? "").trim()){
+        const pattern = { $regex: accentInsensitive(String(query.search).trim()), $options: "i" }
+        filter.$or = [{ title: pattern }, { location: pattern }, { category: pattern }]
     }
 
     if(query.dateFrom || query.dateTo){

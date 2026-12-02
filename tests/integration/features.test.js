@@ -85,6 +85,20 @@ test("el filtro de ubicación no distingue mayúsculas y acepta texto parcial", 
     expect(none.body.data).toHaveLength(0)
 })
 
+test("search busca en título, ubicación y categoría sin importar tildes", async () => {
+    const organizer = await loginAs("org@test.com", "organizer")
+    const created = await organizer.post("/api/events").send(eventData({ title: "Noche de jazz", location: "San Telmo", category: "Música" }))
+    await organizer.patch(`/api/events/${created.body.data.id}/status`).send({ status: "published" })
+
+    for (const search of ["JAZZ", "san telmo", "musica"]) {
+        const res = await request(app).get(`/api/events?search=${encodeURIComponent(search)}`)
+        expect(res.body.data).toHaveLength(1)
+    }
+
+    const none = await request(app).get("/api/events?search=teatro")
+    expect(none.body.data).toHaveLength(0)
+})
+
 test("page y limit inválidos no rompen el listado", async () => {
     const res = await request(app).get("/api/events?page=abc&limit=-5")
     expect(res.status).toBe(200)
